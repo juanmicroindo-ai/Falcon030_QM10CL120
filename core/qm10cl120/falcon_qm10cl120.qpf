@@ -1,0 +1,6 @@
+QUARTUS_VERSION = "17.0"
+DATE = "22:00:00  December 14, 2026"
+
+# Revisions
+
+PROJECT_REVISION = "falcon_qm10cl120"

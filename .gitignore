@@ -1,0 +1,19 @@
+# Quartus
+core/qm10cl120/db/
+core/qm10cl120/incremental_db/
+core/qm10cl120/output_files/
+core/qm10cl120/greybox_tmp/
+core/qm10cl120/rtl/
+core/qm10cl120/build_id.v
+*.qws
+*.bak
+# simulation and builds
+*.vvp
+*.o
+*.elf
+obj/
+obj_*/
+core/tb/sim_fpu/s/
+core/tb/sim_fpu/rtl/
+core/tb/sim_midi/obj_user_io.v
+__pycache__/

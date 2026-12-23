@@ -1,0 +1,54 @@
+#!/bin/sh
+# S99lyra - automatic start of the Lyra on the v7.F board: dispatches by the ID of the loaded core.
+#   Falcon030 (ID 4650)     -> /root/falcon_fpu_lyra   (68882 FPU; options in /root/falcon_fpu.conf)
+#   Minimig-Lyra (ID 5068)  -> /root/lyra68k_emu --servicio, if installed (another project, not included here)
+# Only one program on the bus at a time (lock /dev/shm/lyra68k.lock).
+# Manual use (tests): /etc/init.d/S99lyra stop ... start
+FPU=/root/falcon_fpu_lyra
+EMU=/root/lyra68k_emu
+CONF=/root/lyra68k.conf
+FCONF=/root/falcon_fpu.conf
+LOG=/var/log/lyra.log
+PIDF=/var/run/lyra.pid
+STOPF=/var/run/lyra.parar
+
+case "$1" in
+start)
+	[ -x $FPU ] || exit 0
+	if [ -f $PIDF ] && kill -0 $(cat $PIDF) 2>/dev/null; then echo "lyra: already running"; exit 0; fi
+	killall irqbalance 2>/dev/null                       # keep the IRQs away from CPU 2 (the FPU's)
+	echo 3 > /proc/irq/default_smp_affinity 2>/dev/null
+	for f in /proc/irq/*/smp_affinity; do echo 3 > $f 2>/dev/null; done
+	rm -f $STOPF /dev/shm/lyra68k.manual
+	OPTS=$(grep -v '^#' $CONF 2>/dev/null | tr '\n' ' ')
+	FOPTS=$(grep -v '^#' $FCONF 2>/dev/null | tr '\n' ' ')
+	: > $LOG
+	( while [ ! -e $STOPF ]; do
+		$FPU --despacho $FOPTS; rc=$?
+		if [ $rc = 10 ] && [ ! -e $STOPF ] && [ -x $EMU ]; then $EMU --servicio $OPTS; fi
+		[ -e $STOPF ] || sleep 1
+	  done ) >> $LOG 2>&1 &
+	echo $! > $PIDF
+	echo "lyra: dispatcher running"
+	;;
+stop)
+	touch $STOPF
+	[ -f $PIDF ] && kill $(cat $PIDF) 2>/dev/null
+	killall falcon_fpu_lyra lyra68k_emu 2>/dev/null     # SIGTERM: the FPU disappears
+	sleep 1
+	rm -f $PIDF
+	echo "lyra: stopped"
+	;;
+restart)
+	$0 stop; $0 start
+	;;
+status)
+	pidof falcon_fpu_lyra >/dev/null && echo "lyra: falcon_fpu_lyra running"
+	pidof lyra68k_emu >/dev/null && echo "lyra: lyra68k_emu running"
+	pidof falcon_fpu_lyra lyra68k_emu >/dev/null || echo "lyra: stopped"
+	tail -8 $LOG 2>/dev/null
+	;;
+*)
+	echo "usage: $0 start|stop|restart|status"
+	;;
+esac

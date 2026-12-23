@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.rbf binary
+*.TOS binary
+*.ST binary
+*.BOS binary
+*.zip binary
+*.jpg binary
+falcon_fpu_lyra binary
