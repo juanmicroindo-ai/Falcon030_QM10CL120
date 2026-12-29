@@ -193,8 +193,9 @@ From `core/tb`, with Icarus Verilog and Verilator:
 The whole work is distributed under the **GNU GPL version 3 or later** ([LICENSE](LICENSE)), because the MiST modules and
 the DAC are GPL v3 or later. The other parts keep their own terms: AP68030, Falcon_Poseidon, Hatari's engine and the
 code written for this project are GPL v2 or later ([LICENSES/GPL-2.0.txt](LICENSES/GPL-2.0.txt)), and so are the
-Falcon_MiSTer modules that carry a licence notice. Falcon_MiSTer itself had no licence file at that commit, so ask its
-author before reusing it elsewhere. SoftFloat keeps the notices in its files. BetaDOS, inside the disk image, is
+Falcon_MiSTer modules that carry a licence notice. Falcon_MiSTer had no licence file at that commit; its author confirmed
+on 28 December 2026 ([issue 23](https://github.com/apolkosnik/Falcon_MiSTer/issues/23)) that it is GPL v2 or later, and
+that the 030 cores with the new CPU derived from the Mac core are GPL v3 or later. SoftFloat keeps the notices in its files. BetaDOS, inside the disk image, is
 freeware by its author and is not covered by the GPL.
 
 Atari and Falcon030 are trademarks of their respective owners. This is a hobby project with no relation to them.
